@@ -2,3 +2,6 @@
 .mcp.json
 __pycache__/
 *.py[cod]
+
+# Local client work — not part of the skill
+exact_technology_partners/
