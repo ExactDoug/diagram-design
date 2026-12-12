@@ -247,7 +247,7 @@ def main() -> int:
         require_lint_finding(
             "duplicate-controller",
             duplicate_svg + canonical_script + canonical_script,
-            "script: only one canonical motion controller is allowed",
+            "script: only one canonical controller is allowed",
             directory,
         )
         unscoped_svg = VALID_SVG.replace("fixture-title", "unscoped-script-title").replace(
@@ -256,7 +256,14 @@ def main() -> int:
         require_lint_finding(
             "unscoped-script",
             unscoped_svg + "<script>void 0;</script>\n",
-            "script: only the canonical data-diagram-controls attribute is allowed",
+            "script: only the canonical data-diagram-controls or data-diagram-explore attribute is allowed",
+            directory,
+        )
+        explore_source = (MOTION_TEMPLATE.parent / "template-explore.html").read_text(encoding="utf-8")
+        require_lint_finding(
+            "modified-exploration-controller",
+            explore_source.replace("<script data-diagram-explore>", "<script data-diagram-explore>void 0;", 1),
+            "script: controller must exactly match template-explore.html",
             directory,
         )
         controller_attacks = {
@@ -275,7 +282,7 @@ def main() -> int:
             require_lint_finding(
                 name,
                 attack_svg + f"<script data-diagram-controls>{modified}</script>\n",
-                "script: motion controller must exactly match template-motion.html",
+                "script: controller must exactly match template-motion.html",
                 directory,
             )
         unclosed_svg = VALID_SVG.replace("fixture-title", "unclosed-script-title").replace(
@@ -284,7 +291,7 @@ def main() -> int:
         require_lint_finding(
             "unclosed-motion-script",
             unclosed_svg + f"<script data-diagram-controls>{controller_body}\n",
-            "script: motion controller must have a closing script tag",
+            "script: controller must have a closing script tag",
             directory,
         )
         remote_svg = VALID_SVG.replace("fixture-title", "remote-script-title").replace(
@@ -294,7 +301,7 @@ def main() -> int:
             "remote-script",
             remote_svg
             + f'<script data-diagram-controls src="https://example.invalid/c.js">{controller_body}</script>\n',
-            "script: only the canonical data-diagram-controls attribute is allowed",
+            "script: only the canonical data-diagram-controls or data-diagram-explore attribute is allowed",
             directory,
         )
         type_svg = VALID_SVG.replace("fixture-title", "script-type-title").replace(
@@ -304,7 +311,7 @@ def main() -> int:
             "script-type-override",
             type_svg
             + f'<script data-diagram-controls type="application/json">{controller_body}</script>\n',
-            "script: only the canonical data-diagram-controls attribute is allowed",
+            "script: only the canonical data-diagram-controls or data-diagram-explore attribute is allowed",
             directory,
         )
 
@@ -474,7 +481,7 @@ def main() -> int:
             "kr-name-stack",
             kr_name_svg.replace(
                 "</svg>",
-                '<text font-family="\'Geist\', \'Apple SD Gothic Neo\', \'Noto Sans KR\', '
+                '<text font-family="\'Geist\', \'Noto Sans KR\', \'Apple SD Gothic Neo\', '
                 '\'Malgun Gothic\', sans-serif">인증 서비스</text>\n</svg>',
             ),
             directory,
@@ -496,8 +503,53 @@ def main() -> int:
         )
         require_pass(
             "kr-css-stack",
-            '<style>text { font-family: "Geist", "Apple SD Gothic Neo", "Noto Sans KR", '
+            '<style>text { font-family: "Geist", "Noto Sans KR", "Apple SD Gothic Neo", '
             '"Malgun Gothic", sans-serif; }</style>\n' + kr_css_svg,
+            directory,
+        )
+        zh_name_svg = VALID_SVG.replace("fixture-title", "zh-name-stack-title").replace(
+            "fixture-desc", "zh-name-stack-desc"
+        )
+        require_pass(
+            "zh-name-stack",
+            zh_name_svg.replace(
+                "</svg>",
+                "<text font-family=\"'Geist', 'PingFang SC', 'Noto Sans SC', "
+                "'Microsoft YaHei', sans-serif\">\u8ba4\u8bc1\u670d\u52a1</text>\n</svg>",
+            ),
+            directory,
+        )
+        zh_mono_svg = VALID_SVG.replace("fixture-title", "zh-mono-stack-title").replace(
+            "fixture-desc", "zh-mono-stack-desc"
+        )
+        require_pass(
+            "zh-mono-stack",
+            zh_mono_svg.replace(
+                "</svg>",
+                "<text font-family=\"'Geist Mono', 'Noto Sans Mono CJK SC', "
+                "monospace\">\u7aef\u53e3 443</text>\n</svg>",
+            ),
+            directory,
+        )
+        zh_css_svg = VALID_SVG.replace("fixture-title", "zh-css-stack-title").replace(
+            "fixture-desc", "zh-css-stack-desc"
+        )
+        require_pass(
+            "zh-css-stack",
+            '<style>text { font-family: "Geist", "PingFang SC", "Noto Sans SC", '
+            '"Microsoft YaHei", sans-serif; }</style>\n' + zh_css_svg,
+            directory,
+        )
+        zh_tc_svg = VALID_SVG.replace("fixture-title", "zh-tc-stack-title").replace(
+            "fixture-desc", "zh-tc-stack-desc"
+        )
+        require_pass(
+            "zh-tc-stack",
+            zh_tc_svg.replace(
+                "</svg>",
+                "<text font-family=\"'Geist', 'PingFang TC', 'Noto Sans TC', "
+                "'Microsoft JhengHei', sans-serif\">\u8a8d\u8b49\u670d\u52d9</text>\n</svg>",
+            ),
             directory,
         )
         malgun_semilight_svg = VALID_SVG.replace(
