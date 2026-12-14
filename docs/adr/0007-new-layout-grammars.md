@@ -34,7 +34,7 @@ Kept out on purpose, so the next audit does not relitigate them.
 | Requested | Covered by |
 |---|---|
 | System context, component, API interaction | **Architecture** (a boundary or a zoom level, not a new grammar) |
-| UML sequence, request lifecycle, sequence/state combination | **Sequence** |
+| UML sequence, request lifecycle, message lifecycle, sequence/state combination | **Sequence** — actor messages and timing remain the grammar; one subject's phase progression may use the Lifecycle phase map semantic pattern routed to State Machine (ADR 0002) |
 | UML state machine | **State** |
 | UML activity, activity diagram | **Swimlane** + **flowchart** — the fork/join bar alone does not earn a type |
 | UML component, UML deployment | **Architecture**, **deployment** |
@@ -52,6 +52,10 @@ Kept out on purpose, so the next audit does not relitigate them.
 - **UML use case** — stick-figure actors and ovals inside a system boundary. A real grammar, but the ovals carry no structure and the figure rarely survives an editorial cut.
 - **Pie / donut** — the repository's own rule ("lists of anything → a table") already rejects it.
 - **Git graph and packet / bit-field** — real grammars, but narrow audiences and weak editorial fit. Revisit only on demand.
+
+## Amendment — git graph admitted on demand (2026-11-15)
+
+Demand for a branching-model grammar is now present. Git graph ships as type 52 under ADR 0002's escape clause: lanes × a shared time-grid with two-parent merge commits. Packet / bit-field stays deferred.
 - **Treemap** — originally rejected here, then overtaken by the implementation admitted in #87 under ADR 0002's escape clause. The 28 → 38 count includes it.
 
 ## Consequences
@@ -61,4 +65,12 @@ Kept out on purpose, so the next audit does not relitigate them.
 - **ER's scope was narrowed, not duplicated.** `type-er.md` now states that it is entity-level and points at `type-db-schema.md` for the physical schema. Without that edit the two types would have overlapping "Best for" claims and the router would be ambiguous.
 - The ADR 0004 byte cap became binding. Adding these types required trimming SKILL.md body prose: the §11 import consequences were compressed, the terminal-variant and typography paragraphs were tightened, and §4's six connector anti-pattern rows collapsed into one row pointing at §6 — that table was the third statement of rules already given in full in §6 and checked one by one in §9. `SKILL.md` sits at ~39.2 KB against the 40 KB cap. The next type must be paid for the same way, never by trimming the frontmatter description.
 - Per-type budget rows stayed in SKILL.md §7 rather than moving into the type references, because several older references (venn, pyramid, layers, ER, swimlane, timeline) do not state their own limits. Moving the rows out would have lost those numbers.
-- `docs/screenshots/` has no PNGs for the new types yet; the README lists them in a text table instead of the image grid until the screenshots are generated.
+- At acceptance time, `docs/screenshots/` had no PNGs for the new types; README listed them in a text table pending generation.
+
+## Amendment — canonical screenshots shipped
+
+The ten types now have canonical PNGs, image-grid entries in README, and source/screenshot digests in `docs/screenshots/manifest.json`. Polar was admitted separately afterward and moved the repository-wide count from 38 to 39; this ADR still records the ten-type 28 → 38 decision.
+
+## Amendment — packet structure revisited on demand
+
+On 2026-11-13 the contributor requested Packet structure specifically, satisfying the revisit-on-demand boundary above (issue #519). Its narrow reader question is where fields sit within fixed-width bit rows. The shared ruler, proportional field widths and absolute row offsets are distinct from Layers, Unit Grid and Database schema. The illustrative example claims no real-protocol conformance. This amendment revisits Packet structure only; the separate Git graph amendment above records its later admission. The full shipping set and geometry-aware checker accompany the new type.
